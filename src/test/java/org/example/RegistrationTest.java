@@ -83,3 +83,5 @@ public class RegistrationTest {
                 "Should display password error for password shorter than 6 characters");
     }
 }
+
+
