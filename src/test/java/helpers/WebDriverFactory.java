@@ -1,52 +1,72 @@
 package helpers;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
-import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeDriverService;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.remote.RemoteWebDriver;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.io.File;
 
 public class WebDriverFactory {
 
-    public static WebDriver getDriver(String browser) {
-        switch (browser.toLowerCase()) {
+    public static RemoteWebDriver getDriver(String browserName) {
+        switch (browserName.toLowerCase()) {
             case "chrome":
                 return createChromeDriver();
             case "yandex":
                 return createYandexDriver();
             default:
-                throw new IllegalArgumentException("Неподдерживаемый браузер: " + browser);
+                throw new IllegalArgumentException("Неподдерживаемый браузер: " + browserName);
         }
     }
 
-    private static WebDriver createChromeDriver() {
-        WebDriverManager.chromedriver().setup();
+    private static RemoteWebDriver createChromeDriver() {
         ChromeOptions options = new ChromeOptions();
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
         return new ChromeDriver(options);
     }
 
-    private static WebDriver createYandexDriver() {
+    private static RemoteWebDriver createYandexDriver() {
         String yandexBinaryPath = findYandexBinary();
-        String fullVersion = detectYandexFullVersion(yandexBinaryPath);
 
-        if (fullVersion != null) {
-            WebDriverManager.chromedriver().browserVersion(fullVersion).clearResolutionCache().setup();
-        } else {
-            WebDriverManager.chromedriver().setup();
+        if (yandexBinaryPath == null) {
+            throw new RuntimeException("Yandex Browser не найден. Убедитесь, что он установлен.");
         }
+
+        String majorVersion = detectYandexMajorVersion(yandexBinaryPath);
+        String driverVersion;
+        switch (majorVersion != null ? majorVersion : "148") {
+            case "148":
+                driverVersion = "148.0.6132.0";
+                break;
+            default:
+                driverVersion = majorVersion != null ? majorVersion : "148";
+                break;
+        }
+
+        WebDriverManager wdm = WebDriverManager.chromedriver().driverVersion(driverVersion);
+        wdm.setup();
+        String driverPath = wdm.getDownloadedDriverPath();
+        if (driverPath == null) {
+            throw new RuntimeException("Не удалось скачать ChromeDriver версии " + driverVersion);
+        }
+
+        ChromeDriverService service = new ChromeDriverService.Builder()
+                .usingDriverExecutable(new File(driverPath))
+                .build();
 
         ChromeOptions options = new ChromeOptions();
-        if (yandexBinaryPath != null) {
-            options.setBinary(yandexBinaryPath);
-        }
-        return new ChromeDriver(options);
+        options.setBinary(yandexBinaryPath);
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
+        options.addArguments("--disable-extensions");
+
+        return new ChromeDriver(service, options);
     }
 
-    private static String detectYandexFullVersion(String binaryPath) {
+    private static String detectYandexMajorVersion(String binaryPath) {
         if (binaryPath == null) {
             return null;
         }
@@ -55,12 +75,15 @@ public class WebDriverFactory {
                     "(Get-Item '" + binaryPath + "').VersionInfo.ProductVersion");
             pb.redirectErrorStream(true);
             Process process = pb.start();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+            java.io.BufferedReader reader = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(process.getInputStream()));
             String line = reader.readLine();
             process.waitFor();
 
             if (line != null && !line.trim().isEmpty()) {
-                return line.trim();
+                String version = line.trim();
+                int dotIndex = version.indexOf('.');
+                return dotIndex > 0 ? version.substring(0, dotIndex) : version;
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -75,8 +98,10 @@ public class WebDriverFactory {
                 "C:\\Program Files\\Yandex\\YandexBrowser\\Application\\browser.exe",
                 "C:\\Program Files (x86)\\Yandex\\YandexBrowser\\Application\\browser.exe"
         };
+
         for (String path : possiblePaths) {
-            java.io.File file = new java.io.File(path);
+            if (path == null) continue;
+            File file = new File(path);
             if (file.exists()) {
                 return path;
             }
