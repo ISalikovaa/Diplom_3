@@ -1,0 +1,49 @@
+package helpers;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+
+public class WebDriverFactory {
+
+    public static WebDriver getDriver(String browser) {
+        switch (browser.toLowerCase()) {
+            case "chrome":
+                return createChromeDriver();
+            case "yandex":
+                return createYandexDriver();
+            default:
+                throw new IllegalArgumentException("Неподдерживаемый браузер: " + browser);
+        }
+    }
+
+    private static WebDriver createChromeDriver() {
+        ChromeOptions options = new ChromeOptions();
+        return new ChromeDriver(options);
+    }
+
+    private static WebDriver createYandexDriver() {
+        ChromeOptions options = new ChromeOptions();
+        String yandexBinaryPath = findYandexBinary();
+        if (yandexBinaryPath != null) {
+            options.setBinary(yandexBinaryPath);
+        }
+        return new ChromeDriver(options);
+    }
+
+    private static String findYandexBinary() {
+        String localAppData = System.getenv("LOCALAPPDATA");
+        String[] possiblePaths = {
+                localAppData + "\\Yandex\\YandexBrowser\\Application\\browser.exe",
+                "C:\\Program Files\\Yandex\\YandexBrowser\\Application\\browser.exe",
+                "C:\\Program Files (x86)\\Yandex\\YandexBrowser\\Application\\browser.exe"
+        };
+        for (String path : possiblePaths) {
+            java.io.File file = new java.io.File(path);
+            if (file.exists()) {
+                return path;
+            }
+        }
+        return null;
+    }
+}
