@@ -1,17 +1,16 @@
-package org.example;
+package ru.educationServices;
 
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
 import org.junit.jupiter.api.DisplayName;
-import org.example.api.UserApiClient;
-import org.example.driver.WebDriverFactory;
-import org.example.model.User;
-import org.example.pageobject.LoginPage;
-import org.example.pageobject.RegistrationPage;
+import ru.educationServices.model.User;
+import ru.educationServices.stellarburgers.api.UserApiClient;
+import ru.educationServices.stellarburgers.driver.WebDriverFactory;
+import ru.educationServices.stellarburgers.pageobject.LoginPage;
+import ru.educationServices.stellarburgers.pageobject.RegistrationPage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.openqa.selenium.WebDriver;

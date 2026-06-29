@@ -1,11 +1,11 @@
-package org.example;
+package ru.educationServices;
 
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
 import org.junit.jupiter.api.DisplayName;
-import org.example.driver.WebDriverFactory;
-import org.example.pageobject.MainPage;
+import ru.educationServices.stellarburgers.driver.WebDriverFactory;
+import ru.educationServices.stellarburgers.pageobject.MainPage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;

@@ -1,4 +1,4 @@
-package org.example.model;
+package ru.educationServices.model;
 
 import com.github.javafaker.Faker;
 import com.google.gson.Gson;
