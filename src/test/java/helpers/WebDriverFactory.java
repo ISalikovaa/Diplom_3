@@ -31,10 +31,10 @@ public class WebDriverFactory {
 
     private static WebDriver createYandexDriver() {
         String yandexBinaryPath = findYandexBinary();
-        String majorVersion = detectYandexMajorVersion(yandexBinaryPath);
+        String fullVersion = detectYandexFullVersion(yandexBinaryPath);
 
-        if (majorVersion != null) {
-            WebDriverManager.chromedriver().browserVersion(majorVersion).setup();
+        if (fullVersion != null) {
+            WebDriverManager.chromedriver().browserVersion(fullVersion).clearResolutionCache().setup();
         } else {
             WebDriverManager.chromedriver().setup();
         }
@@ -46,7 +46,7 @@ public class WebDriverFactory {
         return new ChromeDriver(options);
     }
 
-    private static String detectYandexMajorVersion(String binaryPath) {
+    private static String detectYandexFullVersion(String binaryPath) {
         if (binaryPath == null) {
             return null;
         }
@@ -60,10 +60,7 @@ public class WebDriverFactory {
             process.waitFor();
 
             if (line != null && !line.trim().isEmpty()) {
-                Matcher matcher = Pattern.compile("^(\\d+)").matcher(line.trim());
-                if (matcher.find()) {
-                    return matcher.group(1);
-                }
+                return line.trim();
             }
         } catch (Exception e) {
             e.printStackTrace();
