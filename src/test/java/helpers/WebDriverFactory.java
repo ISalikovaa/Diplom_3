@@ -1,6 +1,5 @@
 package helpers;
 
-import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeDriverService;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -35,26 +34,17 @@ public class WebDriverFactory {
             throw new RuntimeException("Yandex Browser не найден. Убедитесь, что он установлен.");
         }
 
-        String majorVersion = detectYandexMajorVersion(yandexBinaryPath);
-        String driverVersion;
-        switch (majorVersion != null ? majorVersion : "148") {
-            case "148":
-                driverVersion = "148.0.6132.0";
-                break;
-            default:
-                driverVersion = majorVersion != null ? majorVersion : "148";
-                break;
-        }
+        String projectDir = System.getProperty("user.dir");
+        String driverPath = projectDir + File.separator + "drivers" + File.separator
+                + "chromedriver-win64" + File.separator + "chromedriver.exe";
 
-        WebDriverManager wdm = WebDriverManager.chromedriver().driverVersion(driverVersion);
-        wdm.setup();
-        String driverPath = wdm.getDownloadedDriverPath();
-        if (driverPath == null) {
-            throw new RuntimeException("Не удалось скачать ChromeDriver версии " + driverVersion);
+        File driverFile = new File(driverPath);
+        if (!driverFile.exists()) {
+            throw new RuntimeException("ChromeDriver не найден по пути: " + driverPath);
         }
 
         ChromeDriverService service = new ChromeDriverService.Builder()
-                .usingDriverExecutable(new File(driverPath))
+                .usingDriverExecutable(driverFile)
                 .build();
 
         ChromeOptions options = new ChromeOptions();
@@ -64,31 +54,6 @@ public class WebDriverFactory {
         options.addArguments("--disable-extensions");
 
         return new ChromeDriver(service, options);
-    }
-
-    private static String detectYandexMajorVersion(String binaryPath) {
-        if (binaryPath == null) {
-            return null;
-        }
-        try {
-            ProcessBuilder pb = new ProcessBuilder("powershell", "-Command",
-                    "(Get-Item '" + binaryPath + "').VersionInfo.ProductVersion");
-            pb.redirectErrorStream(true);
-            Process process = pb.start();
-            java.io.BufferedReader reader = new java.io.BufferedReader(
-                    new java.io.InputStreamReader(process.getInputStream()));
-            String line = reader.readLine();
-            process.waitFor();
-
-            if (line != null && !line.trim().isEmpty()) {
-                String version = line.trim();
-                int dotIndex = version.indexOf('.');
-                return dotIndex > 0 ? version.substring(0, dotIndex) : version;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
     }
 
     private static String findYandexBinary() {
