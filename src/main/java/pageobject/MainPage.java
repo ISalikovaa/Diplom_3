@@ -14,8 +14,8 @@ public class MainPage {
     private final WebDriver driver;
 
     private static final By LOGIN_TO_ACCOUNT_BUTTON = By.xpath(".//button[text()='Войти в аккаунт']");
-    private static final By PERSONAL_ACCOUNT_LINK = By.xpath(".//p[text()='Личный кабинет']/parent::a");
-    private static final By CONSTRUCTOR_LINK = By.xpath(".//p[text()='Конструктор']/parent::a");
+    private static final By PERSONAL_ACCOUNT_LINK = By.xpath(".//a[contains(@href,'/account')]");
+    private static final By CONSTRUCTOR_LINK = By.xpath(".//a[.//*[text()='Конструктор'] or text()='Конструктор']");
     private static final By LOGO_LINK = By.xpath(".//a[@href='/']");
     private static final By BUNS_TAB = By.xpath(".//span[text()='Булки']/parent::div");
     private static final By SAUCES_TAB = By.xpath(".//span[text()='Соусы']/parent::div");

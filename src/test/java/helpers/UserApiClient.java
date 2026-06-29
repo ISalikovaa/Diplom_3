@@ -14,6 +14,7 @@ public class UserApiClient {
 
     public UserApiClient() {
         RestAssured.baseURI = BASE_URL;
+        RestAssured.useRelaxedHTTPSValidation();
     }
 
     @Step("Создать пользователя через API")

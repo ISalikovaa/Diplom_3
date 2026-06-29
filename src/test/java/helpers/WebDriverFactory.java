@@ -1,8 +1,14 @@
 package helpers;
 
+import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class WebDriverFactory {
 
@@ -18,17 +24,51 @@ public class WebDriverFactory {
     }
 
     private static WebDriver createChromeDriver() {
+        WebDriverManager.chromedriver().setup();
         ChromeOptions options = new ChromeOptions();
         return new ChromeDriver(options);
     }
 
     private static WebDriver createYandexDriver() {
-        ChromeOptions options = new ChromeOptions();
         String yandexBinaryPath = findYandexBinary();
+        String majorVersion = detectYandexMajorVersion(yandexBinaryPath);
+
+        if (majorVersion != null) {
+            WebDriverManager.chromedriver().browserVersion(majorVersion).setup();
+        } else {
+            WebDriverManager.chromedriver().setup();
+        }
+
+        ChromeOptions options = new ChromeOptions();
         if (yandexBinaryPath != null) {
             options.setBinary(yandexBinaryPath);
         }
         return new ChromeDriver(options);
+    }
+
+    private static String detectYandexMajorVersion(String binaryPath) {
+        if (binaryPath == null) {
+            return null;
+        }
+        try {
+            ProcessBuilder pb = new ProcessBuilder("powershell", "-Command",
+                    "(Get-Item '" + binaryPath + "').VersionInfo.ProductVersion");
+            pb.redirectErrorStream(true);
+            Process process = pb.start();
+            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+            String line = reader.readLine();
+            process.waitFor();
+
+            if (line != null && !line.trim().isEmpty()) {
+                Matcher matcher = Pattern.compile("^(\\d+)").matcher(line.trim());
+                if (matcher.find()) {
+                    return matcher.group(1);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     private static String findYandexBinary() {
