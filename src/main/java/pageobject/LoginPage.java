@@ -56,11 +56,6 @@ public class LoginPage {
         driver.findElement(REGISTER_LINK).click();
     }
 
-    @Step("Нажать ссылку 'Восстановить пароль'")
-    public void clickForgotPasswordLink() {
-        driver.findElement(FORGOT_PASSWORD_LINK).click();
-    }
-
     @Step("Войти с email и паролем")
     public void login(String email, String password) {
         setEmail(email);

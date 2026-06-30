@@ -48,20 +48,6 @@ public class MainPage {
         driver.findElement(PERSONAL_ACCOUNT_LINK).click();
     }
 
-    @Step("Нажать ссылку 'Конструктор'")
-    public void clickConstructorLink() {
-        new WebDriverWait(driver, Duration.ofSeconds(5))
-                .until(ExpectedConditions.elementToBeClickable(CONSTRUCTOR_LINK));
-        driver.findElement(CONSTRUCTOR_LINK).click();
-    }
-
-    @Step("Нажать логотип Stellar Burgers")
-    public void clickLogo() {
-        new WebDriverWait(driver, Duration.ofSeconds(5))
-                .until(ExpectedConditions.elementToBeClickable(LOGO_LINK));
-        driver.findElement(LOGO_LINK).click();
-    }
-
     @Step("Перейти в раздел 'Булки'")
     public void clickBunsTab() {
         driver.findElement(BUNS_TAB).click();

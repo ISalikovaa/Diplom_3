@@ -81,10 +81,4 @@ public class RegistrationPage {
             return false;
         }
     }
-
-    @Step("Дождаться загрузки страницы регистрации")
-    public void waitForPageLoad() {
-        new WebDriverWait(driver, Duration.ofSeconds(5))
-                .until(ExpectedConditions.visibilityOfElementLocated(REGISTER_BUTTON));
-    }
 }

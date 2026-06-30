@@ -13,7 +13,6 @@ public class ForgotPasswordPage {
     private static final String URL = "https://qa-stellarburgers.education-services.ru/forgot-password";
     private final WebDriver driver;
 
-    private static final By EMAIL_INPUT = By.xpath(".//label[text()='Email']/following-sibling::input");
     private static final By RECOVER_BUTTON = By.xpath(".//button[text()='Восстановить']");
     private static final By LOGIN_LINK = By.xpath(".//a[text()='Войти']");
 
@@ -34,11 +33,5 @@ public class ForgotPasswordPage {
         new WebDriverWait(driver, Duration.ofSeconds(5))
                 .until(ExpectedConditions.elementToBeClickable(LOGIN_LINK));
         driver.findElement(LOGIN_LINK).click();
-    }
-
-    @Step("Дождаться загрузки страницы восстановления пароля")
-    public void waitForPageLoad() {
-        new WebDriverWait(driver, Duration.ofSeconds(5))
-                .until(ExpectedConditions.visibilityOfElementLocated(RECOVER_BUTTON));
     }
 }
