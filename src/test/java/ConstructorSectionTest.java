@@ -6,8 +6,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import pageobject.MainPage;
 
+import java.time.Duration;
 import java.util.stream.Stream;
 
 import static constants.Constants.BROWSER_CHROME;
@@ -38,7 +40,10 @@ public class ConstructorSectionTest extends BaseTest {
         mainPage.clickSaucesTab();
         mainPage.clickBunsTab();
 
-        assertTrue(mainPage.isCurrentTab("Булки"),
+        boolean isActive = new WebDriverWait(driver, Duration.ofSeconds(5))
+                .until(d -> mainPage.isCurrentTab("Булки"));
+
+        assertTrue(isActive,
                 "Вкладка 'Булки' должна быть активна после нажатия");
     }
 
@@ -54,7 +59,11 @@ public class ConstructorSectionTest extends BaseTest {
         mainPage.open();
         mainPage.clickSaucesTab();
 
-        assertTrue(mainPage.isCurrentTab("Соусы"),
+
+        boolean isActive = new WebDriverWait(driver, Duration.ofSeconds(5))
+                .until(d -> mainPage.isCurrentTab("Соусы"));
+
+        assertTrue(isActive,
                 "Вкладка 'Соусы' должна быть активна после нажатия");
     }
 
@@ -70,7 +79,10 @@ public class ConstructorSectionTest extends BaseTest {
         mainPage.open();
         mainPage.clickFillingsTab();
 
-        assertTrue(mainPage.isCurrentTab("Начинки"),
+        boolean isActive = new WebDriverWait(driver, Duration.ofSeconds(5))
+                .until(d -> mainPage.isCurrentTab("Начинки"));
+
+        assertTrue(isActive,
                 "Вкладка 'Начинки' должна быть активна после нажатия");
     }
 }
