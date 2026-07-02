@@ -7,10 +7,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import pageobject.ForgotPasswordPage;
-import pageobject.LoginPage;
-import pageobject.MainPage;
-import pageobject.RegistrationPage;
+import pageObject.ForgotPasswordPage;
+import pageObject.LoginPage;
+import pageObject.MainPage;
+import pageObject.RegistrationPage;
 
 import java.util.stream.Stream;
 
